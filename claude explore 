@@ -1,0 +1,277 @@
+--[[
+    CLAUDE ✳
+    ZERO LINE UI v1.0
+    Roblox Studio
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local Config = {
+    PlayerESP = false,
+    DroneESP = false,
+    CrateESP = false,
+    WeaponESP = false,
+    Distance = true,
+    Performance = true
+}
+
+local Orange = Color3.fromRGB(220, 105, 75)
+local Background = Color3.fromRGB(23, 23, 25)
+
+-- GUI
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "CLAUDE"
+GUI.ResetOnSpawn = false
+GUI.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(290, 370)
+Main.Position = UDim2.new(0.5, -145, 0.5, -185)
+Main.BackgroundColor3 = Background
+Main.BorderSizePixel = 0
+Main.Parent = GUI
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 14)
+Corner.Parent = Main
+
+-- Header
+
+local Header = Instance.new("TextLabel")
+Header.Size = UDim2.new(1, -50, 0, 48)
+Header.Position = UDim2.fromOffset(12, 0)
+Header.BackgroundTransparency = 1
+Header.Text = "✳ CLAUDE"
+Header.TextColor3 = Orange
+Header.TextSize = 23
+Header.Font = Enum.Font.GothamBold
+Header.TextXAlignment = Enum.TextXAlignment.Left
+Header.Parent = Main
+
+local Minimize = Instance.new("TextButton")
+Minimize.Size = UDim2.fromOffset(35, 35)
+Minimize.Position = UDim2.new(1, -43, 0, 7)
+Minimize.Text = "—"
+Minimize.TextSize = 20
+Minimize.TextColor3 = Color3.new(1, 1, 1)
+Minimize.BackgroundColor3 = Color3.fromRGB(50, 50, 53)
+Minimize.Parent = Main
+
+Instance.new("UICorner", Minimize).CornerRadius =
+    UDim.new(0, 8)
+
+-- Tabs
+
+local TabBar = Instance.new("Frame")
+TabBar.Size = UDim2.new(1, -16, 0, 42)
+TabBar.Position = UDim2.fromOffset(8, 52)
+TabBar.BackgroundTransparency = 1
+TabBar.Parent = Main
+
+local TabLayout = Instance.new("UIGridLayout")
+TabLayout.CellSize = UDim2.new(0.25, -5, 1, 0)
+TabLayout.CellPadding = UDim2.fromOffset(5, 0)
+TabLayout.Parent = TabBar
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, -20, 1, -110)
+Content.Position = UDim2.fromOffset(10, 100)
+Content.BackgroundTransparency = 1
+Content.Parent = Main
+
+local Tabs = {
+    VISUAL = {
+        "PlayerESP",
+        "DroneESP",
+        "CrateESP",
+        "WeaponESP"
+    },
+
+    DRONE = {
+        "Distance"
+    },
+
+    COMBAT = {},
+
+    EXTRA = {
+        "Performance"
+    }
+}
+
+local Labels = {
+    PlayerESP = "Player ESP",
+    DroneESP = "Drone ESP",
+    CrateESP = "Crate ESP",
+    WeaponESP = "Weapon ESP",
+    Distance = "Distance",
+    Performance = "Performance"
+}
+
+local ActiveTab = "VISUAL"
+
+local function ClearContent()
+    for _, child in ipairs(Content:GetChildren()) do
+        child:Destroy()
+    end
+end
+
+local function CreateToggle(name)
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, 0, 0, 48)
+    Row.BackgroundColor3 = Color3.fromRGB(34, 34, 37)
+    Row.Parent = Content
+
+    Instance.new("UICorner", Row).CornerRadius =
+        UDim.new(0, 8)
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.7, 0, 1, 0)
+    Label.Position = UDim2.fromOffset(10, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = Labels[name] or name
+    Label.TextColor3 = Color3.new(1, 1, 1)
+    Label.TextSize = 13
+    Label.Font = Enum.Font.GothamMedium
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Row
+
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.fromOffset(43, 24)
+    Button.Position = UDim2.new(1, -53, 0.5, -12)
+    Button.Text = ""
+    Button.BackgroundColor3 =
+        Config[name] and Orange or Color3.fromRGB(65, 65, 68)
+    Button.Parent = Row
+
+    Instance.new("UICorner", Button).CornerRadius =
+        UDim.new(1, 0)
+
+    Button.MouseButton1Click:Connect(function()
+        Config[name] = not Config[name]
+
+        Button.BackgroundColor3 =
+            Config[name] and Orange
+            or Color3.fromRGB(65, 65, 68)
+    end)
+end
+
+local function ShowTab(tab)
+    ActiveTab = tab
+    ClearContent()
+
+    local Layout = Instance.new("UIListLayout")
+    Layout.Padding = UDim.new(0, 7)
+    Layout.Parent = Content
+
+    for _, name in ipairs(Tabs[tab]) do
+        CreateToggle(name)
+    end
+
+    for _, button in ipairs(TabBar:GetChildren()) do
+        if button:IsA("TextButton") then
+            button.BackgroundColor3 =
+                button.Name == tab
+                and Orange
+                or Color3.fromRGB(43, 43, 46)
+        end
+    end
+end
+
+for tab in pairs(Tabs) do
+    local Button = Instance.new("TextButton")
+    Button.Name = tab
+    Button.Text = tab
+    Button.TextSize = 10
+    Button.Font = Enum.Font.GothamBold
+    Button.TextColor3 = Color3.new(1, 1, 1)
+    Button.BackgroundColor3 = Color3.fromRGB(43, 43, 46)
+    Button.Parent = TabBar
+
+    Instance.new("UICorner", Button).CornerRadius =
+        UDim.new(0, 7)
+
+    Button.MouseButton1Click:Connect(function()
+        ShowTab(tab)
+    end)
+end
+
+ShowTab("VISUAL")
+
+-- Floating button
+
+local Float = Instance.new("TextButton")
+Float.Size = UDim2.fromOffset(60, 60)
+Float.Position = UDim2.new(0.8, 0, 0.5, 0)
+Float.Text = "✳"
+Float.TextSize = 34
+Float.TextColor3 = Orange
+Float.BackgroundColor3 = Background
+Float.Visible = false
+Float.Parent = GUI
+
+Instance.new("UICorner", Float).CornerRadius =
+    UDim.new(0, 15)
+
+Minimize.MouseButton1Click:Connect(function()
+    Main.Visible = false
+    Float.Visible = true
+end)
+
+Float.MouseButton1Click:Connect(function()
+    Main.Visible = true
+    Float.Visible = false
+end)
+
+-- Dragging
+
+local function MakeDraggable(object, handle)
+    local dragging = false
+    local startPosition
+    local objectPosition
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+            dragging = true
+            startPosition = input.Position
+            objectPosition = object.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+
+        if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement then
+
+            local delta = input.Position - startPosition
+
+            object.Position = UDim2.new(
+                objectPosition.X.Scale,
+                objectPosition.X.Offset + delta.X,
+                objectPosition.Y.Scale,
+                objectPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+end
+
+MakeDraggable(Main, Header)
+MakeDraggable(Float, Float)
+
+print("[CLAUDE] Interface initialized")
